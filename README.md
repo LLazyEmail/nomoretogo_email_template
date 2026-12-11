@@ -2,6 +2,33 @@
 
 # nomoretogo_email_template
 
+## Generator test fixture
+
+This repository is **not archived**. It is a real newsletter (No More To-Go weekly menu) and serves as a **test fixture for the LLazyEmail template generator** ([`generate-template`](https://github.com/LLazyEmail/generate-template)): a template with real content, several packages and a hand-built layout, which the generator has to keep rendering. It also feeds the gallery at https://llazyemail.github.io/free-email-templates-to-try (roadmap: LLazyEmail/free-email-templates-to-try#17).
+
+| What | Where |
+| --- | --- |
+| Active workspace (Nx) | `template/` (`packages/display`, `layout-weekly`, `inner`, `outer`, `html-typography-tags`, ...) |
+| Source content for the newsletter | `data/*.md`, `data/images/` |
+| Original email this was built from | [`Korean Barbecue Beef ... Skewers.html`](https://github.com/LLazyEmail/free-email-templates-to-try/blob/main/01%20Food%20%26%20Recipes/nmgt/Korean%20Barbecue%20Beef%20_%20Pork%20Schnitzel%20_%20Bahn%20Mi%20Meatball%20Skewers.html) in the gallery repo |
+| Legacy, kept for reference, not part of the fixture | `100 OLD MAIN/` and the modules marked "delete this module later" below |
+| Fixture check | `template/fixture/render-fixture.cjs`, run by `.github/workflows/render-fixture.yml` |
+
+Render it locally:
+
+```bash
+cd template
+npm ci
+node fixture/render-fixture.cjs        # writes fixture/out/nomoretogo-email.html
+```
+
+The check passes when `nmtg-template-display` produces a non-empty HTML string under Gmail's 102 KB clip limit.
+
+**Current state (checked 2026-12-11): the check fails.** The published packages do not render together:
+`nmtg-template-layout-weekly@1.1.0` calls `strongComponent(string)`, while `html-typography-tags@5.x` expects `strongComponent({ attributes, content })`; and `html-typography-tags@5.0.0` (the version in `template/package-lock.json`) throws on import because of demo code at the bottom of its `src/index.js`. Importing `nmtg-template-display` therefore throws before any HTML exists. The same API mismatch is why the existing `Node.js CI` build has been failing on `main` since 2026-10-29 (`TS2345` in `packages/nmtg-typo/src/components/heading.ts`). The render step in `render-fixture.yml` is `continue-on-error` for now, so it reports this as a warning and in the job summary; remove that line once a fixed `nmtg-template-layout-weekly` is published.
+
+Rendering through `generate-template` itself (the next fixture step) needs a token with `read:packages` for the private `@llazyemail/generate-template` package. Until then, the nomoretogo template is rendered through the generator by [`_playing_with_lit`](https://github.com/LLazyEmail/_playing_with_lit) (its `nomoretogo` render job) and published to the gallery from there.
+
 typography: 
 - html-typography-tags
 - nmtg-template-mailerlite-typography
