@@ -5,8 +5,10 @@ name: Render fixture
 # generator (see README, "Generator test fixture"), so a failure here is a
 # signal, not noise.
 #
-# continue-on-error: the published package set does not render today (see the
-# README). Remove `continue-on-error` once it does, so a regression blocks the PR.
+# The render step is continue-on-error: the published package set does not
+# render today (see the README), so the job reports it as a warning and in the
+# summary. Remove `continue-on-error` from that step once it does, so a
+# regression blocks the PR.
 
 on:
   push:
@@ -18,7 +20,6 @@ on:
 jobs:
   render:
     runs-on: ubuntu-latest
-    continue-on-error: true
     defaults:
       run:
         working-directory: template
@@ -31,6 +32,7 @@ jobs:
           cache-dependency-path: template/package-lock.json
       - run: npm ci
       - name: Render the newsletter
+        continue-on-error: true
         run: node fixture/render-fixture.cjs 2>&1 | tee "$RUNNER_TEMP/fixture.log"
         shell: bash -o pipefail {0}
       - name: Summary
