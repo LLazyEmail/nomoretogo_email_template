@@ -38,7 +38,7 @@ const createSupportTitle = (title:string) => {
     error.add('title');
   }
 
-  return `<h4>${strongComponent(title)}<br></h4>`;
+  return `<h4>${strongComponent({ attributes: {}, content: title })}<br></h4>`;
 };
 
 const createSupportTextTop = (href:string, id:string, text:string) => {

@@ -35,3 +35,7 @@ Again run the command
 node helloworld.js
 Result will display on console
 ```
+
+## Support section titles
+
+The support section passes `{ attributes: {}, content: title }` to `strongComponent` from `html-typography-tags`, rendering both section titles inside `<strong>` elements. The regression test is in `src/components/supportSection/supportComponent.spec.ts`.
